@@ -1,0 +1,167 @@
+@baseUrl = http://localhost:4000/api
+@token = replace-with-a-jwt
+@documentId = 12
+@referenceId = 2
+@userId = 3
+@ueId = 1
+
+### Health
+GET {{baseUrl}}/health
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@exemple.cm",
+  "password": "Motdepasse1"
+}
+
+### Logout — non implémentée
+# POST {{baseUrl}}/auth/logout
+# Authorization: Bearer {{token}}
+
+### Current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Change password
+POST {{baseUrl}}/auth/change-password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "currentPassword": "Motdepasse1",
+  "newPassword": "NouveauMotdepasse2"
+}
+
+### List admin users
+GET {{baseUrl}}/users?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Create admin user (current API shape)
+POST {{baseUrl}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Awa Ngono",
+  "email": "awa@exemple.cm",
+  "password": "Motdepasse1"
+}
+
+### Update user
+PATCH {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Awa N. Ngono",
+  "isActive": true
+}
+
+### Extend account — non implémentée
+# POST {{baseUrl}}/users/{{userId}}/extend
+# Authorization: Bearer {{token}}
+# Content-Type: application/json
+#
+# { "validity": "3m" }
+
+### Reset admin password
+POST {{baseUrl}}/users/{{userId}}/reset-password
+Authorization: Bearer {{token}}
+
+### Delete admin
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+
+### Public document catalog
+GET {{baseUrl}}/documents?q=energie&year=2026&hasPpt=true&page=1&limit=12&sort=date_desc
+
+### Document years
+GET {{baseUrl}}/documents/years
+
+### Document detail
+GET {{baseUrl}}/documents/{{documentId}}
+
+### Public references
+GET {{baseUrl}}/documents/{{documentId}}/references
+
+### Inline PDF
+GET {{baseUrl}}/documents/{{documentId}}/pdf
+
+### Download PDF
+GET {{baseUrl}}/documents/{{documentId}}/pdf?download=1
+
+### Download PowerPoint
+GET {{baseUrl}}/documents/{{documentId}}/ppt
+
+### Display image
+GET {{baseUrl}}/documents/{{documentId}}/image
+
+### My documents
+GET {{baseUrl}}/documents/mine?page=1&limit=12
+Authorization: Bearer {{token}}
+
+### Create document (multipart fields pdf, title, date)
+# POST {{baseUrl}}/documents
+# Authorization: Bearer {{token}}
+# Content-Type: multipart/form-data; boundary=boundary
+#
+# --boundary
+# Content-Disposition: form-data; name="title"
+#
+# Rapport de démonstration
+# --boundary
+# Content-Disposition: form-data; name="date"
+#
+# 2026-05-14
+# --boundary
+# Content-Disposition: form-data; name="pdf"; filename="rapport.pdf"
+# Content-Type: application/pdf
+#
+# < ./tests/fixtures/pdfs/simple.pdf
+# --boundary--
+
+### Update document
+# PATCH {{baseUrl}}/documents/{{documentId}}
+# Authorization: Bearer {{token}}
+# Content-Type: multipart/form-data; boundary=boundary
+#
+# (Add fields or replacement files as described in docs/API.md.)
+
+### Delete document
+DELETE {{baseUrl}}/documents/{{documentId}}
+Authorization: Bearer {{token}}
+
+### Replace references manually
+PUT {{baseUrl}}/documents/{{documentId}}/references
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "rawText": "Dupont, J. (2022). Exemple. Revue.",
+      "authors": "Dupont, J.",
+      "year": 2022,
+      "doi": "10.1234/abc",
+      "url": "https://example.org"
+    }
+  ]
+}
+
+### Re-extract references
+POST {{baseUrl}}/documents/{{documentId}}/references/extract
+Authorization: Bearer {{token}}
+
+### Delete a reference
+DELETE {{baseUrl}}/documents/{{documentId}}/references/{{referenceId}}
+Authorization: Bearer {{token}}
+
+### Statistics
+GET {{baseUrl}}/stats
+
+### Audit log — non implémentée
+# GET {{baseUrl}}/audit-log?page=1&limit=20&category=access
+# Authorization: Bearer {{token}}
